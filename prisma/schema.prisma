@@ -1,0 +1,129 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Note that some adapters may set a maximum length for the String type by default, please ensure your strings are long
+// enough when changing adapters.
+// See https://www.prisma.io/docs/orm/reference/prisma-schema-reference#string for more information
+datasource db {
+  provider = "sqlite"
+  url      = "file:dev.sqlite"
+}
+
+// Enhanced TierDiscount model supporting multiple discount types
+model TierDiscount {
+  id        String   @id @default(cuid())
+  shop      String
+  title     String
+  code      String
+  gid       String?
+  startsAt  DateTime?
+  endsAt    DateTime?
+  
+  // Discount Type Configuration
+  discountType     String   @default("quantity") // quantity, spend, customer_segment, time_based, subscription
+  discountSubType  String?  // buy_more_pay_less, bundle_pricing, buy_x_get_y, cart_thresholds, fixed_dollar, membership_levels, first_time_vs_returning, early_bird, seasonal, longer_commitment, subscription_quantity
+  
+  // Tier Configuration (JSON for flexibility)
+  tiers            Json     // Main tier configuration
+  additionalConfig Json?    // Additional configuration specific to discount type
+  
+  // Enhanced discount configuration
+  combinesWithOrder     Boolean  @default(false)
+  combinesWithProduct   Boolean  @default(true)
+  combinesWithShipping  Boolean  @default(false)
+  usageLimit            Int?
+  appliesOncePerCustomer Boolean  @default(false)
+  customerTags          String?  // Comma-separated customer tags
+  customerSelection     String   @default("all") // "all" or "specific"
+  
+  // Time-based discount configuration
+  timeBasedConfig       Json?    // Configuration for time-based discounts
+  
+  // Customer segment configuration
+  customerSegmentConfig Json?    // Configuration for customer segment discounts
+  
+  // Subscription configuration
+  subscriptionConfig    Json?    // Configuration for subscription discounts
+  
+  // Advanced features
+  minimumOrderValue     Float?   // Minimum order value required
+  maximumOrderValue     Float?   // Maximum order value for discount
+  productIds            String?  // Comma-separated product IDs (empty = all products)
+  collectionIds         String?  // Comma-separated collection IDs
+  variantIds            String?  // Comma-separated variant IDs
+  
+  // Analytics and tracking
+  totalUsage            Int      @default(0)
+  totalSavings          Float    @default(0)
+  lastUsedAt            DateTime?
+  
+  // Relations
+  customerSegments CustomerSegment[]
+  discountUsages   DiscountUsage[]
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Customer segment configuration for membership-based discounts
+model CustomerSegment {
+  id          String   @id @default(cuid())
+  shop        String
+  name        String
+  description String?
+  discountId  String?
+  tierDiscount TierDiscount? @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  
+  // Segment criteria
+  criteria    Json     // Customer criteria (tags, order count, total spent, etc.)
+  discountPercentage Float?  // Discount percentage for this segment
+  discountAmount    Float?   // Fixed discount amount for this segment
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Discount usage tracking
+model DiscountUsage {
+  id         String   @id @default(cuid())
+  shop       String
+  discountId String
+  tierDiscount TierDiscount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  
+  // Customer information
+  customerId    String?
+  customerEmail String?
+  orderId       String?
+  
+  // Usage details
+  discountAmount Float
+  originalAmount Float
+  savingsAmount  Float
+  
+  // Applied tier information
+  appliedTier    Json?   // Information about which tier was applied
+  
+  createdAt DateTime @default(now())
+}
+
+model Session {
+  id            String    @id
+  shop          String
+  state         String
+  isOnline      Boolean   @default(false)
+  scope         String?
+  expires       DateTime?
+  accessToken   String
+  userId        BigInt?
+  firstName     String?
+  lastName      String?
+  email         String?
+  accountOwner  Boolean   @default(false)
+  locale        String?
+  collaborator  Boolean?  @default(false)
+  emailVerified Boolean?  @default(false)
+}

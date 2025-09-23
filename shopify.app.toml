@@ -1,0 +1,32 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "b234897189fbb96330e59857ce6b8dfd"
+name = "campaignPilot"
+handle = "campaignpilot"
+application_url = "https://undergraduate-knowledgestorm-adequate-levels.trycloudflare.com"
+embedded = true
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2025-04"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/scopes_update" ]
+  uri = "/webhooks/app/scopes_update"
+
+  [[webhooks.subscriptions]]
+  topics = [ "app/uninstalled" ]
+  uri = "/webhooks/app/uninstalled"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "read_customers,read_discounts,read_orders,read_product_listings,read_products,write_customers,write_discounts"
+
+[auth]
+redirect_urls = ["https://undergraduate-knowledgestorm-adequate-levels.trycloudflare.com/auth/callback", "https://undergraduate-knowledgestorm-adequate-levels.trycloudflare.com/auth/shopify/callback", "https://undergraduate-knowledgestorm-adequate-levels.trycloudflare.com/api/auth/callback"]
+
+[pos]
+embedded = false
