@@ -23,3 +23,14 @@ database.sqlite
 # Ignore shopify files created during app dev
 .shopify/*
 .shopify.lock
+# Local databases
+*.sqlite
+*.sqlite-journal
+
+# SSH keys and other private key material
+id_rsa*
+id_ed25519*
+id_ecdsa*
+*.pem
+*.key
+eval*ssh-agent*
